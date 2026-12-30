@@ -3,179 +3,176 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agency Ledger & Shop Collection</title>
+  <title>Shop Ledger — Bills, Collection & Coupons</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #0f1115; color: #f8fafc; padding: 16px; max-width: 560px; margin: 0 auto; }
-    h1 { font-size: 20px; color: #facc15; margin-bottom: 12px; }
-    h2 { font-size: 13px; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b0d12; color: #f8fafc; padding: 16px; max-width: 560px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h1 { font-size: 19px; color: #facc15; letter-spacing: -0.01em; }
+    .today-pill { font-size: 12px; color: #94a3b8; background: #151922; border: 1px solid #262c3a; padding: 4px 10px; border-radius: 999px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .tab-btn {
-      padding: 10px 6px; border-radius: 10px; border: 1px solid #323946;
-      background: #181c24; color: #94a3b8; font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 10px 6px; border-radius: 10px; border: 1px solid #262c3a;
+      background: #151922; color: #94a3b8; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .tab-btn.active { background: #facc15; color: #111; border-color: #facc15; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    .card { background: #181c24; border: 1px solid #2a303c; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-    .stat { background: #0f1115; border-radius: 10px; padding: 10px 6px; }
-    .stat small { color: #94a3b8; display: block; font-size: 11px; margin-bottom: 2px; }
+    .tab-btn.active { background: #facc15; color: #0b0d12; border-color: #facc15; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: #151922; border: 1px solid #262c3a; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    h2 { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .stat { background: #0b0d12; border: 1px solid #1f2532; border-radius: 10px; padding: 10px 6px; }
+    .stat small { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
     .stat strong { font-size: 16px; }
-    .due { color: #f87171; }
-    .paid { color: #4ade80; }
+    .ok { color: #4ade80; }
+    .warn { color: #f87171; }
     .row { display: flex; gap: 8px; margin-bottom: 8px; }
     input, select {
-      width: 100%; padding: 10px 11px; border-radius: 10px; border: 1px solid #323946;
-      background: #0f1115; color: #fff; font-size: 14px;
+      width: 100%; padding: 10px 11px; border-radius: 10px; border: 1px solid #2e3546;
+      background: #0b0d12; color: #f8fafc; font-size: 14px;
     }
     button {
-      padding: 10px 12px; border-radius: 10px; border: 1px solid #323946;
-      background: #222733; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid #2e3546;
+      background: #1f2533; color: #f8fafc; font-size: 14px; font-weight: 700; cursor: pointer;
     }
     button:active { transform: scale(0.98); }
-    .accent { background: #facc15; color: #111; border-color: #facc15; width: 100%; }
-    .pay-btn { background: #163024; color: #4ade80; border-color: #25573f; padding: 6px 10px; font-size: 12px; }
-    .del-btn { background: #2b1d20; color: #fca5a5; border-color: #5b2932; padding: 6px 9px; font-size: 12px; }
-    .entry { padding: 10px 0; border-bottom: 1px solid #242936; font-size: 14px; }
-    .entry:last-child { border-bottom: none; }
-    .entry-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
-    .meta { color: #94a3b8; font-size: 12px; margin-bottom: 6px; }
-    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #242936; font-size: 14px; }
-    .item-row:last-child { border-bottom: none; }
+    .primary { background: #facc15; color: #0b0d12; border-color: #facc15; width: 100%; }
+    .mini-ok { background: #132a1f; color: #4ade80; border-color: #22543d; padding: 6px 10px; font-size: 12px; }
+    .mini-del { background: #2a171b; color: #fca5a5; border-color: #5c2630; padding: 6px 10px; font-size: 12px; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #212735; font-size: 14px; }
+    .list-row:last-child { border-bottom: none; }
+    .bill-card { padding: 10px 0; border-bottom: 1px solid #212735; font-size: 14px; }
+    .bill-card:last-child { border-bottom: none; }
+    .bill-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .muted { font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
   </style>
 </head>
 <body>
-  <h1>Agency Ledger &amp; Collection</h1>
+  <header>
+    <h1>Shop Ledger</h1>
+    <span class="today-pill" id="todayBadge"></span>
+  </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="openTab('bills', this)">Bills</button>
-    <button class="tab-btn" onclick="openTab('collection', this)">Collection</button>
-    <button class="tab-btn" onclick="openTab('coupons', this)">Coupons</button>
-  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="showTab('bills', this)">Bills</button>
+    <button class="tab-btn" onclick="showTab('collection', this)">Collection</button>
+    <button class="tab-btn" onclick="showTab('coupons', this)">Coupons</button>
+  </nav>
 
-  <div id="tab-bills" class="tab-panel active">
+  <section id="panel-bills" class="panel active">
     <div class="card">
-      <div class="summary">
+      <div class="stats">
         <div class="stat"><small>Total Billed</small><strong id="sumBilled">₹0</strong></div>
-        <div class="stat"><small>Total Paid</small><strong class="paid" id="sumPaid">₹0</strong></div>
-        <div class="stat"><small>Balance Due</small><strong class="due" id="sumDue">₹0</strong></div>
+        <div class="stat"><small>Total Paid</small><strong class="ok" id="sumPaid">₹0</strong></div>
+        <div class="stat"><small>Balance Due</small><strong class="warn" id="sumDue">₹0</strong></div>
       </div>
     </div>
 
     <div class="card">
       <h2>Add Agency Bill</h2>
       <div class="row">
-        <input type="text" id="agencyName" placeholder="Agency / Distributor name" list="agencyList" />
-        <datalist id="agencyList"></datalist>
+        <input type="text" id="agencyInput" placeholder="Agency name" list="agencyNames" />
+        <datalist id="agencyNames"></datalist>
       </div>
       <div class="row">
-        <input type="number" id="billAmount" placeholder="Bill amount (₹)" min="1" />
-        <input type="number" id="paidNow" placeholder="Paid now (₹)" min="0" />
+        <input type="number" id="billTotalInput" placeholder="Bill amount (₹)" min="1" />
+        <input type="number" id="billPaidInput" placeholder="Paid now (₹)" min="0" />
       </div>
       <div class="row">
-        <select id="payMode">
+        <select id="billModeInput">
           <option value="Cash">Cash</option>
           <option value="UPI">UPI</option>
           <option value="Bank">Bank Transfer</option>
         </select>
-        <input type="text" id="billNo" placeholder="Bill / Note (optional)" />
+        <input type="text" id="billNoteInput" placeholder="Note / bill no." />
       </div>
-      <div class="row">
-        <input type="date" id="billDate" />
-      </div>
-      <button class="accent" onclick="addBill()">Save Agency Bill</button>
+      <button class="primary" onclick="addBill()">Save Bill</button>
     </div>
 
     <div class="card">
-      <h2>Quick Keyword Command</h2>
+      <h2>Quick Command</h2>
       <div class="row">
         <input
           type="text"
-          id="cmdBox"
-          placeholder="e.g. b haldiram 2400 1000 upi"
-          onkeydown="if (event.key === 'Enter') runCmd()"
+          id="cmdInput"
+          placeholder="b haldiram 2400 1000 upi"
+          onkeydown="if (event.key === 'Enter') runCommand()"
         />
-        <button onclick="runCmd()" style="white-space: nowrap;">Run</button>
+        <button onclick="runCommand()" style="white-space: nowrap;">Run</button>
       </div>
-      <div class="meta" id="cmdMsg">
-        <strong>b</strong> bill · <strong>p</strong> pay · <strong>d</strong> day sale · <strong>f</strong> filter
+      <div class="muted" id="cmdStatus">
+        <strong>b</strong> agency total [paid] [mode] · <strong>p</strong> agency amount [mode] · <strong>f</strong> filter
       </div>
     </div>
 
     <div class="card">
-      <h2>Pending Balance by Agency</h2>
-      <div id="agencyTotals"><div class="meta">No agencies added yet.</div></div>
+      <h2>Balance by Agency</h2>
+      <div id="agencySummary"><div class="muted">No agencies recorded yet.</div></div>
     </div>
 
     <div class="card">
       <div class="row">
-        <input type="text" id="searchBox" placeholder="Filter bills by agency..." oninput="render()" />
-        <button onclick="exportCSV()" style="white-space: nowrap;">Export CSV</button>
+        <input type="text" id="filterInput" placeholder="Search agency..." oninput="renderBills()" />
+        <button onclick="exportBillsCSV()" style="white-space: nowrap;">CSV</button>
       </div>
       <div id="billsList"></div>
     </div>
-  </div>
+  </section>
 
-  <div id="tab-collection" class="tab-panel">
-    <div class="card">
-      <h2>Daily Cashflow Check</h2>
-      <div class="row">
-        <input type="number" id="daySales" placeholder="Today's counter sales (₹)" oninput="renderCashflow()" />
-      </div>
-      <div class="summary">
-        <div class="stat"><small>Sales In</small><strong class="paid" id="cfIn">₹0</strong></div>
-        <div class="stat"><small>Paid Agencies</small><strong class="due" id="cfOut">₹0</strong></div>
-        <div class="stat"><small>Net Drawer</small><strong id="cfNet">₹0</strong></div>
-      </div>
-    </div>
-
+  <section id="panel-collection" class="panel">
     <div class="card">
       <h2>Daily Collection &amp; Savings</h2>
       <div class="row">
-        <input type="date" id="colDate" onchange="renderCollection()" />
+        <input type="number" id="cashInInput" placeholder="Cash collected today (₹)" min="0" />
+        <input type="number" id="upiInInput" placeholder="UPI collected today (₹)" min="0" />
       </div>
       <div class="row">
-        <input type="number" id="colCash" placeholder="Cash collected (₹)" min="0" />
-        <input type="number" id="colUpi" placeholder="UPI collected (₹)" min="0" />
+        <input type="number" id="savedInput" placeholder="Amount saved today (₹)" min="0" />
+        <button class="primary" onclick="saveTodayCollection()" style="max-width: 120px;">Save</button>
       </div>
-      <div class="row">
-        <input type="number" id="colSaved" placeholder="Saved / kept aside (₹)" min="0" />
-        <button class="accent" onclick="saveCollection()" style="max-width: 120px;">Save Day</button>
+      <div class="stats" style="margin-top: 8px;">
+        <div class="stat"><small>Collected</small><strong class="ok" id="dayCollected">₹0</strong></div>
+        <div class="stat"><small>Paid Agencies</small><strong class="warn" id="dayAgencyOut">₹0</strong></div>
+        <div class="stat"><small>Net Left</small><strong id="dayNet">₹0</strong></div>
       </div>
-      <div class="summary" style="margin-top: 8px;">
-        <div class="stat"><small>Collected</small><strong class="paid" id="colTotal">₹0</strong></div>
-        <div class="stat"><small>Saved Day</small><strong id="colDaySaved">₹0</strong></div>
-        <div class="stat"><small>All Saved</small><strong class="paid" id="colAllSaved">₹0</strong></div>
-      </div>
-      <div id="colHistory" style="margin-top: 8px;"></div>
     </div>
-  </div>
 
-  <div id="tab-coupons" class="tab-panel">
     <div class="card">
-      <h2>Coupons &amp; Scheme Tracker</h2>
+      <h2>Saved History (All Days: <span class="ok" id="allSavedTotal">₹0</span>)</h2>
+      <div id="collectionHistory"><div class="muted">No daily collection saved yet.</div></div>
+    </div>
+  </section>
+
+  <section id="panel-coupons" class="panel">
+    <div class="card">
+      <h2>Add Coupon</h2>
       <div class="row">
-        <input type="text" id="cpnName" placeholder="Coupon / snack pack label" />
-        <input type="number" id="cpnValue" placeholder="Value (₹)" min="1" style="max-width: 105px;" />
+        <input type="text" id="couponLabel" placeholder="Coupon / snack pack name" />
+        <input type="number" id="couponAmount" placeholder="Value (₹)" min="1" style="max-width: 110px;" />
       </div>
       <div class="row">
-        <select id="cpnStatus">
+        <select id="couponState">
           <option value="Pending">Pending</option>
           <option value="Redeemed">Redeemed</option>
         </select>
-        <button class="accent" onclick="addCoupon()" style="max-width: 130px;">Add Coupon</button>
+        <button class="primary" onclick="addCoupon()" style="max-width: 130px;">Add</button>
       </div>
-      <div class="summary" style="margin-top: 8px;">
-        <div class="stat"><small>Count</small><strong id="cpnCount">0</strong></div>
-        <div class="stat"><small>Pending ₹</small><strong class="due" id="cpnPending">₹0</strong></div>
-        <div class="stat"><small>Redeemed ₹</small><strong class="paid" id="cpnRedeemed">₹0</strong></div>
+      <div class="stats" style="margin-top: 8px;">
+        <div class="stat"><small>Total</small><strong id="couponCount">0</strong></div>
+        <div class="stat"><small>Pending</small><strong class="warn" id="couponPending">₹0</strong></div>
+        <div class="stat"><small>Redeemed</small><strong class="ok" id="couponRedeemed">₹0</strong></div>
       </div>
-      <div id="cpnList" style="margin-top: 8px;"></div>
     </div>
-  </div>
+
+    <div class="card">
+      <h2>Saved Coupons</h2>
+      <div id="couponList"><div class="muted">No coupons recorded yet.</div></div>
+    </div>
+  </section>
 
   <script>
+    localStorage.removeItem("father_stock_v1");
+
     const BILL_KEY = "father_agency_ledger_v1";
     const COL_KEY = "father_daily_collection_v1";
     const CPN_KEY = "father_coupons_v1";
@@ -184,107 +181,111 @@
     let collections = JSON.parse(localStorage.getItem(COL_KEY) || "{}");
     let coupons = JSON.parse(localStorage.getItem(CPN_KEY) || "[]");
 
-    function localToday() {
+    function getToday() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    document.getElementById("billDate").value = localToday();
-    document.getElementById("colDate").value = localToday();
-
-    function esc(str) {
-      return String(str).replace(/[&<>"']/g, (c) => ({
+    function clean(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
+      }[ch]));
     }
 
-    function openTab(name, btn) {
-      document.querySelectorAll(".tab-panel").forEach((el) => el.classList.remove("active"));
+    function normalizeMode(raw) {
+      const m = (raw || "cash").toLowerCase();
+      if (m === "upi") return "UPI";
+      if (m === "bank") return "Bank";
+      return "Cash";
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll(".panel").forEach((el) => el.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
-      document.getElementById(`tab-${name}`).classList.add("active");
+      document.getElementById(`panel-${name}`).classList.add("active");
       if (btn) btn.classList.add("active");
     }
 
     function addBill() {
-      const agency = document.getElementById("agencyName").value.trim();
-      const total = Number(document.getElementById("billAmount").value);
-      const paid = Math.min(Number(document.getElementById("paidNow").value) || 0, total);
-      const mode = document.getElementById("payMode").value;
-      const note = document.getElementById("billNo").value.trim();
-      const date = document.getElementById("billDate").value || localToday();
+      const agency = document.getElementById("agencyInput").value.trim();
+      const total = Number(document.getElementById("billTotalInput").value);
+      const paid = Math.min(Math.max(0, Number(document.getElementById("billPaidInput").value) || 0), total);
+      const mode = document.getElementById("billModeInput").value;
+      const note = document.getElementById("billNoteInput").value.trim();
+      const date = getToday();
+
       if (!agency || !(total > 0)) {
         alert("Enter both agency name and bill amount.");
         return;
       }
+
       const payments = paid > 0 ? [{ date, amount: paid, mode }] : [];
       bills.unshift({ id: Date.now(), agency, date, total, note, payments });
       localStorage.setItem(BILL_KEY, JSON.stringify(bills));
-      document.getElementById("agencyName").value = "";
-      document.getElementById("billAmount").value = "";
-      document.getElementById("paidNow").value = "";
-      document.getElementById("billNo").value = "";
-      render();
+
+      document.getElementById("agencyInput").value = "";
+      document.getElementById("billTotalInput").value = "";
+      document.getElementById("billPaidInput").value = "";
+      document.getElementById("billNoteInput").value = "";
+      renderAll();
     }
 
-    function recordPayment(id) {
+    function addInstallment(id) {
       const bill = bills.find((b) => b.id === id);
       if (!bill) return;
-      const paidSoFar = bill.payments.reduce((s, p) => s + p.amount, 0);
-      const remaining = bill.total - paidSoFar;
-      if (remaining <= 0) return;
-      const amt = Number(prompt(`Remaining for ${bill.agency}: ₹${remaining}\nPayment amount (₹):`, remaining));
+      const paidSoFar = bill.payments.reduce((sum, p) => sum + p.amount, 0);
+      const due = bill.total - paidSoFar;
+      if (due <= 0) return;
+
+      const amt = Number(prompt(`Due for ${bill.agency}: ₹${due}\nAmount paid now (₹):`, due));
       if (!(amt > 0)) return;
-      const mode = (prompt("Mode (Cash / UPI / Bank):", "Cash") || "Cash").trim();
-      bill.payments.push({ date: localToday(), amount: Math.min(amt, remaining), mode });
+      const mode = normalizeMode(prompt("Mode (Cash / UPI / Bank):", "Cash"));
+      bill.payments.push({ date: getToday(), amount: Math.min(amt, due), mode });
       localStorage.setItem(BILL_KEY, JSON.stringify(bills));
-      render();
+      renderAll();
     }
 
-    function deleteBill(id) {
-      if (!confirm("Delete this agency bill?")) return;
+    function removeBill(id) {
+      if (!confirm("Delete this bill?")) return;
       bills = bills.filter((b) => b.id !== id);
       localStorage.setItem(BILL_KEY, JSON.stringify(bills));
-      render();
+      renderAll();
     }
 
-    function runCmd() {
-      const box = document.getElementById("cmdBox");
-      const msg = document.getElementById("cmdMsg");
-      const parts = box.value.trim().split(/\s+/);
-      const key = (parts[0] || "").toLowerCase();
-      const today = localToday();
+    function runCommand() {
+      const input = document.getElementById("cmdInput");
+      const status = document.getElementById("cmdStatus");
+      const parts = input.value.trim().split(/\s+/);
+      const cmd = (parts[0] || "").toLowerCase();
+      const today = getToday();
 
-      if (!key) return;
+      if (!cmd) return;
 
-      if (key === "b" && parts.length >= 3) {
+      if (cmd === "b" && parts.length >= 3) {
         const agency = parts[1];
         const total = Number(parts[2]);
-        const paid = Math.min(Number(parts[3]) || 0, total);
-        const rawMode = (parts[4] || "Cash").toLowerCase();
-        const mode = rawMode === "upi" ? "UPI" : rawMode === "bank" ? "Bank" : "Cash";
-        if (!(total > 0)) { msg.textContent = "Invalid bill amount."; return; }
+        const paid = Math.min(Math.max(0, Number(parts[3]) || 0), total);
+        const mode = normalizeMode(parts[4]);
+        if (!(total > 0)) { status.textContent = "Invalid bill amount."; return; }
         const payments = paid > 0 ? [{ date: today, amount: paid, mode }] : [];
-        bills.unshift({ id: Date.now(), agency, date: today, total, note: "keyword", payments });
+        bills.unshift({ id: Date.now(), agency, date: today, total, note: "", payments });
         localStorage.setItem(BILL_KEY, JSON.stringify(bills));
-        msg.textContent = `Saved bill: ${agency} ₹${total} (Paid ₹${paid} ${mode})`;
-        box.value = "";
-        render();
+        status.textContent = `Added ${agency} ₹${total} (paid ₹${paid} ${mode})`;
+        input.value = "";
+        renderAll();
         return;
       }
 
-      if (key === "p" && parts.length >= 3) {
+      if (cmd === "p" && parts.length >= 3) {
         const query = parts[1].toLowerCase();
         let left = Number(parts[2]);
-        const rawMode = (parts[3] || "Cash").toLowerCase();
-        const mode = rawMode === "upi" ? "UPI" : rawMode === "bank" ? "Bank" : "Cash";
-        if (!(left > 0)) { msg.textContent = "Invalid payment amount."; return; }
-        const openBills = bills
-          .filter((b) => b.agency.toLowerCase().includes(query))
-          .reverse();
+        const mode = normalizeMode(parts[3]);
+        if (!(left > 0)) { status.textContent = "Invalid payment amount."; return; }
+        const targets = bills.filter((b) => b.agency.toLowerCase().includes(query)).reverse();
         let applied = 0;
-        for (const b of openBills) {
+        for (const b of targets) {
           if (left <= 0) break;
-          const paid = b.payments.reduce((s, p) => s + p.amount, 0);
+          const paid = b.payments.reduce((sum, p) => sum + p.amount, 0);
           const due = b.total - paid;
           if (due <= 0) continue;
           const take = Math.min(due, left);
@@ -293,192 +294,194 @@
           applied += take;
         }
         localStorage.setItem(BILL_KEY, JSON.stringify(bills));
-        msg.textContent = applied > 0 ? `Paid ₹${applied} (${mode}) toward ${parts[1]}` : `No pending bill matched "${parts[1]}"`;
-        box.value = "";
-        render();
+        status.textContent = applied > 0 ? `Paid ₹${applied} (${mode}) to ${parts[1]}` : `No due bill for "${parts[1]}"`;
+        input.value = "";
+        renderAll();
         return;
       }
 
-      if (key === "d" && parts.length >= 2) {
-        const salesVal = Number(parts[1]);
-        if (!(salesVal >= 0)) { msg.textContent = "Invalid daily sales amount."; return; }
-        document.getElementById("daySales").value = salesVal;
-        msg.textContent = `Today's counter sales set to ₹${salesVal}`;
-        box.value = "";
-        renderCashflow();
-        return;
-      }
-
-      if (key === "f") {
+      if (cmd === "f") {
         const term = parts.slice(1).join(" ");
-        document.getElementById("searchBox").value = term;
-        msg.textContent = term ? `Filtered bills by "${term}"` : "Cleared agency filter";
-        box.value = "";
-        render();
+        document.getElementById("filterInput").value = term;
+        status.textContent = term ? `Filtered by "${term}"` : "Filter cleared";
+        input.value = "";
+        renderBills();
         return;
       }
 
-      msg.textContent = "Try: b haldiram 2400 1000 upi  |  p haldiram 400 cash";
+      status.textContent = "Try: b haldiram 2400 1000 upi  |  p haldiram 500 cash";
     }
 
-    function renderCashflow() {
-      const today = localToday();
-      const salesIn = Number(document.getElementById("daySales").value) || 0;
+    function exportBillsCSV() {
+      const header = ["Date", "Agency", "Note", "Total_INR", "Paid_INR", "Due_INR", "Payments"];
+      const rows = bills.map((b) => {
+        const paid = b.payments.reduce((sum, p) => sum + p.amount, 0);
+        const hist = b.payments.map((p) => `${p.date}: Rs.${p.amount} (${p.mode})`).join(" | ");
+        return [b.date, b.agency, b.note || "", b.total, paid, b.total - paid, hist];
+      });
+      const csv = [header, ...rows]
+        .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      link.download = `shop-bills-${getToday()}.csv`;
+      link.click();
+    }
+
+    function saveTodayCollection() {
+      const today = getToday();
+      const cash = Math.max(0, Number(document.getElementById("cashInInput").value) || 0);
+      const upi = Math.max(0, Number(document.getElementById("upiInInput").value) || 0);
+      const saved = Math.max(0, Number(document.getElementById("savedInput").value) || 0);
+      collections[today] = { cash, upi, saved };
+      localStorage.setItem(COL_KEY, JSON.stringify(collections));
+      renderCollection();
+    }
+
+    function addCoupon() {
+      const name = document.getElementById("couponLabel").value.trim();
+      const value = Number(document.getElementById("couponAmount").value);
+      const status = document.getElementById("couponState").value;
+      if (!name || !(value > 0)) return;
+      coupons.unshift({ id: Date.now(), date: getToday(), name, value, status });
+      localStorage.setItem(CPN_KEY, JSON.stringify(coupons));
+      document.getElementById("couponLabel").value = "";
+      document.getElementById("couponAmount").value = "";
+      renderCoupons();
+    }
+
+    function flipCoupon(id) {
+      const item = coupons.find((c) => c.id === id);
+      if (!item) return;
+      item.status = item.status === "Pending" ? "Redeemed" : "Pending";
+      localStorage.setItem(CPN_KEY, JSON.stringify(coupons));
+      renderCoupons();
+    }
+
+    function removeCoupon(id) {
+      if (!confirm("Delete this coupon?")) return;
+      coupons = coupons.filter((c) => c.id !== id);
+      localStorage.setItem(CPN_KEY, JSON.stringify(coupons));
+      renderCoupons();
+    }
+
+    function renderBills() {
+      const term = document.getElementById("filterInput").value.trim().toLowerCase();
+      let totalBilled = 0;
+      let totalPaid = 0;
+      const byAgency = {};
+
+      bills.forEach((b) => {
+        const paid = b.payments.reduce((sum, p) => sum + p.amount, 0);
+        totalBilled += b.total;
+        totalPaid += paid;
+        byAgency[b.agency] = (byAgency[b.agency] || 0) + (b.total - paid);
+      });
+
+      document.getElementById("sumBilled").textContent = `₹${totalBilled}`;
+      document.getElementById("sumPaid").textContent = `₹${totalPaid}`;
+      document.getElementById("sumDue").textContent = `₹${totalBilled - totalPaid}`;
+
+      const names = Object.keys(byAgency).sort();
+      document.getElementById("agencyNames").innerHTML = names.map((n) => `<option value="${clean(n)}"></option>`).join("");
+      document.getElementById("agencySummary").innerHTML = names.length
+        ? names.map((n) => `
+            <div class="list-row">
+              <span>${clean(n)}</span>
+              <strong class="${byAgency[n] > 0 ? "warn" : "ok"}">${byAgency[n] > 0 ? "Due ₹" + byAgency[n] : "Settled"}</strong>
+            </div>`).join("")
+        : `<div class="muted">No agencies recorded yet.</div>`;
+
+      const filtered = bills.filter((b) => !term || b.agency.toLowerCase().includes(term));
+      document.getElementById("billsList").innerHTML = filtered.length
+        ? filtered.map((b) => {
+            const paid = b.payments.reduce((sum, p) => sum + p.amount, 0);
+            const due = b.total - paid;
+            const history = b.payments.map((p) => `${p.date}: ₹${p.amount} (${clean(p.mode)})`).join(" · ") || "No payment yet";
+            return `
+              <div class="bill-card">
+                <div class="bill-head">
+                  <strong>${clean(b.agency)}${b.note ? " · " + clean(b.note) : ""}</strong>
+                  <strong class="${due > 0 ? "warn" : "ok"}">${due > 0 ? "Due ₹" + due : "Paid"}</strong>
+                </div>
+                <div class="muted">${b.date} · Bill ₹${b.total} · Paid ₹${paid}</div>
+                <div class="muted">${history}</div>
+                <div class="row" style="margin-bottom: 0;">
+                  ${due > 0 ? `<button class="mini-ok" onclick="addInstallment(${b.id})">+ Pay</button>` : ""}
+                  <button class="mini-del" onclick="removeBill(${b.id})">Delete</button>
+                </div>
+              </div>`;
+          }).join("")
+        : `<div class="muted">No matching bills.</div>`;
+    }
+
+    function renderCollection() {
+      const today = getToday();
+      const entry = collections[today] || { cash: 0, upi: 0, saved: 0 };
+      document.getElementById("cashInInput").value = entry.cash || "";
+      document.getElementById("upiInInput").value = entry.upi || "";
+      document.getElementById("savedInput").value = entry.saved || "";
+
+      const collected = entry.cash + entry.upi;
       const paidToday = bills.reduce(
         (sum, b) => sum + b.payments.filter((p) => p.date === today).reduce((s, p) => s + p.amount, 0),
         0
       );
-      const net = salesIn - paidToday;
-      document.getElementById("cfIn").textContent = `₹${salesIn}`;
-      document.getElementById("cfOut").textContent = `₹${paidToday}`;
-      const netEl = document.getElementById("cfNet");
+      const net = collected - paidToday;
+
+      document.getElementById("dayCollected").textContent = `₹${collected}`;
+      document.getElementById("dayAgencyOut").textContent = `₹${paidToday}`;
+      const netEl = document.getElementById("dayNet");
       netEl.textContent = net < 0 ? `-₹${Math.abs(net)}` : `₹${net}`;
-      netEl.className = net >= 0 ? "paid" : "due";
-    }
-
-    function saveCollection() {
-      const date = document.getElementById("colDate").value || localToday();
-      const cash = Math.max(0, Number(document.getElementById("colCash").value) || 0);
-      const upi = Math.max(0, Number(document.getElementById("colUpi").value) || 0);
-      const saved = Math.max(0, Number(document.getElementById("colSaved").value) || 0);
-      collections[date] = { cash, upi, saved };
-      localStorage.setItem(COL_KEY, JSON.stringify(collections));
-      if (date === localToday()) {
-        document.getElementById("daySales").value = cash + upi;
-        renderCashflow();
-      }
-      renderCollection();
-    }
-
-    function renderCollection() {
-      const date = document.getElementById("colDate").value || localToday();
-      const entry = collections[date] || { cash: 0, upi: 0, saved: 0 };
-      document.getElementById("colCash").value = entry.cash || "";
-      document.getElementById("colUpi").value = entry.upi || "";
-      document.getElementById("colSaved").value = entry.saved || "";
-      document.getElementById("colTotal").textContent = `₹${entry.cash + entry.upi}`;
-      document.getElementById("colDaySaved").textContent = `₹${entry.saved}`;
+      netEl.className = net >= 0 ? "ok" : "warn";
 
       const dates = Object.keys(collections).sort().reverse();
-      const allSaved = dates.reduce((s, d) => s + (collections[d].saved || 0), 0);
-      document.getElementById("colAllSaved").textContent = `₹${allSaved}`;
+      const allSaved = dates.reduce((sum, d) => sum + (collections[d].saved || 0), 0);
+      document.getElementById("allSavedTotal").textContent = `₹${allSaved}`;
 
-      document.getElementById("colHistory").innerHTML = dates.slice(0, 7).map((d) => {
-        const x = collections[d];
-        return `<div class="item-row"><span>${d} · In ₹${x.cash + x.upi}</span><strong class="paid">Saved ₹${x.saved}</strong></div>`;
-      }).join("") || `<div class="meta">No daily totals saved yet.</div>`;
-    }
-
-    function addCoupon() {
-      const name = document.getElementById("cpnName").value.trim();
-      const value = Number(document.getElementById("cpnValue").value);
-      const status = document.getElementById("cpnStatus").value;
-      if (!name || !(value > 0)) return;
-      coupons.unshift({ id: Date.now(), date: localToday(), name, value, status });
-      localStorage.setItem(CPN_KEY, JSON.stringify(coupons));
-      document.getElementById("cpnName").value = "";
-      document.getElementById("cpnValue").value = "";
-      renderCoupons();
-    }
-
-    function toggleCoupon(id) {
-      const c = coupons.find((x) => x.id === id);
-      if (!c) return;
-      c.status = c.status === "Pending" ? "Redeemed" : "Pending";
-      localStorage.setItem(CPN_KEY, JSON.stringify(coupons));
-      renderCoupons();
-    }
-
-    function deleteCoupon(id) {
-      if (!confirm("Delete this coupon entry?")) return;
-      coupons = coupons.filter((x) => x.id !== id);
-      localStorage.setItem(CPN_KEY, JSON.stringify(coupons));
-      renderCoupons();
+      document.getElementById("collectionHistory").innerHTML = dates.length
+        ? dates.slice(0, 14).map((d) => {
+            const x = collections[d];
+            return `
+              <div class="list-row">
+                <span>${d} · In ₹${x.cash + x.upi}</span>
+                <strong class="ok">Saved ₹${x.saved}</strong>
+              </div>`;
+          }).join("")
+        : `<div class="muted">No daily collection saved yet.</div>`;
     }
 
     function renderCoupons() {
-      let pending = 0, redeemed = 0;
+      let pending = 0;
+      let redeemed = 0;
       coupons.forEach((c) => {
         if (c.status === "Redeemed") redeemed += c.value;
         else pending += c.value;
       });
-      document.getElementById("cpnCount").textContent = String(coupons.length);
-      document.getElementById("cpnPending").textContent = `₹${pending}`;
-      document.getElementById("cpnRedeemed").textContent = `₹${redeemed}`;
+      document.getElementById("couponCount").textContent = String(coupons.length);
+      document.getElementById("couponPending").textContent = `₹${pending}`;
+      document.getElementById("couponRedeemed").textContent = `₹${redeemed}`;
 
-      document.getElementById("cpnList").innerHTML = coupons.length ? coupons.map((c) => `
-        <div class="item-row">
-          <span>${esc(c.name)} · <strong>₹${c.value}</strong> <small class="meta">(${c.date})</small></span>
-          <span>
-            <button class="pay-btn" onclick="toggleCoupon(${c.id})">${c.status === "Pending" ? "Mark Redeemed" : "Redeemed"}</button>
-            <button class="del-btn" onclick="deleteCoupon(${c.id})">X</button>
-          </span>
-        </div>`).join("") : `<div class="meta">No coupons logged yet.</div>`;
+      document.getElementById("couponList").innerHTML = coupons.length
+        ? coupons.map((c) => `
+            <div class="list-row">
+              <span>${clean(c.name)} · <strong>₹${c.value}</strong> <small class="muted">(${c.date})</small></span>
+              <span style="display: flex; gap: 6px;">
+                <button class="mini-ok" onclick="flipCoupon(${c.id})">${c.status === "Pending" ? "Redeem" : "Done"}</button>
+                <button class="mini-del" onclick="removeCoupon(${c.id})">X</button>
+              </span>
+            </div>`).join("")
+        : `<div class="muted">No coupons recorded yet.</div>`;
     }
 
-    function exportCSV() {
-      const rows = [["Date", "Agency", "Note", "Total_INR", "Paid_INR", "Due_INR", "Payments"]];
-      bills.forEach((b) => {
-        const paid = b.payments.reduce((s, p) => s + p.amount, 0);
-        const hist = b.payments.map((p) => `${p.date}: Rs.${p.amount} (${p.mode})`).join(" | ");
-        rows.push([b.date, b.agency, b.note, b.total, paid, b.total - paid, hist]);
-      });
-      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = `agency-ledger-${localToday()}.csv`;
-      a.click();
-    }
-
-    function render() {
-      const filter = document.getElementById("searchBox").value.trim().toLowerCase();
-      let sumBilled = 0, sumPaid = 0;
-      const byAgency = {};
-
-      bills.forEach((b) => {
-        const paid = b.payments.reduce((s, p) => s + p.amount, 0);
-        const due = b.total - paid;
-        sumBilled += b.total;
-        sumPaid += paid;
-        byAgency[b.agency] = (byAgency[b.agency] || 0) + due;
-      });
-
-      document.getElementById("sumBilled").textContent = `₹${sumBilled}`;
-      document.getElementById("sumPaid").textContent = `₹${sumPaid}`;
-      document.getElementById("sumDue").textContent = `₹${sumBilled - sumPaid}`;
-
-      const names = Object.keys(byAgency).sort();
-      document.getElementById("agencyList").innerHTML = names.map((n) => `<option value="${esc(n)}"></option>`).join("");
-      document.getElementById("agencyTotals").innerHTML = names.length
-        ? names.map((n) => `<div class="item-row"><span>${esc(n)}</span><strong class="${byAgency[n] > 0 ? "due" : "paid"}">${byAgency[n] > 0 ? "Due ₹" + byAgency[n] : "Settled"}</strong></div>`).join("")
-        : `<div class="meta">No agencies added yet.</div>`;
-
-      const filtered = bills.filter((b) => !filter || b.agency.toLowerCase().includes(filter));
-      document.getElementById("billsList").innerHTML = filtered.length ? filtered.map((b) => {
-        const paid = b.payments.reduce((s, p) => s + p.amount, 0);
-        const due = b.total - paid;
-        const hist = b.payments.map((p) => `${p.date}: ₹${p.amount} (${esc(p.mode)})`).join(" · ") || "No payment yet";
-        return `
-          <div class="entry">
-            <div class="entry-top">
-              <strong>${esc(b.agency)}${b.note ? " · " + esc(b.note) : ""}</strong>
-              <strong class="${due > 0 ? "due" : "paid"}">${due > 0 ? "Due ₹" + due : "Paid"}</strong>
-            </div>
-            <div class="meta">${b.date} · Bill ₹${b.total} · Paid ₹${paid}</div>
-            <div class="meta">${hist}</div>
-            <div class="row" style="margin-bottom: 0;">
-              ${due > 0 ? `<button class="pay-btn" onclick="recordPayment(${b.id})">+ Add Payment</button>` : ""}
-              <button class="del-btn" onclick="deleteBill(${b.id})">Delete</button>
-            </div>
-          </div>`;
-      }).join("") : `<div class="meta">No matching bills.</div>`;
-
-      renderCashflow();
+    function renderAll() {
+      document.getElementById("todayBadge").textContent = getToday();
+      renderBills();
       renderCollection();
       renderCoupons();
     }
 
-    render();
+    renderAll();
   </script>
 </body>
 </html>
